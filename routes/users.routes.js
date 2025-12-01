@@ -1,16 +1,24 @@
 import { router } from 'express';
-const users = Router();
+const userRouter = Router();
 
-users.get('/', (req,req)=> {
-    res.send('users route');
+userRouter.get('/', (req,req)=> {
+    res.send({title:'get all users'});
 });
 
-users.get('/:id', (req,req)=> {
-    res.send('get a specific user from id');
+userRouter.get('/:id', (req,req)=> {
+    res.send({title :'get a specific user from id'});
 });
 
-users.post('/', (req,res)=>{
-    
+userRouter.post('/', (req,res)=>{
+    res.send({title:'Create a new user'});
 });
 
-export default router;
+userRouter.put(':id', (req,res)=>{
+    res.send({title:'update a new user'});
+});
+
+userRouter.delete('/id', (req,res)=>{
+    res.send({title:'delete a user'});
+});
+
+export default userRouter;

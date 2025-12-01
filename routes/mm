@@ -1,0 +1,64 @@
+
+
+
+
+
+// Add a book to an existing collection
+app.post('/collections/:name/books', (req, res) => {
+    const { name } = req.params;
+    const { isbn } = req.body;
+
+    if (!collections[name]) {
+        return res.status(404).json({ message: "Collection not found." });
+    }
+    if (!isbn) {
+        return res.status(400).json({ message: "ISBN is required." });
+    }
+    const book = books.find(b => b.ISBN === isbn);
+    if (!book) {
+        return res.status(404).json({ message: "Book not found in the library." });
+    }
+    if (collections[name].includes(isbn)) {
+        return res.status(409).json({ message: "Book already in this collection." });
+    }
+
+    collections[name].push(isbn);
+    res.status(200).json({ message: `Book ${isbn} added to collection ${name}.` });
+});
+
+// Remove a book from a collection via its ISBN
+app.delete('/collections/:name/books/:isbn', (req, res) => {
+    const { name, isbn } = req.params;
+
+    if (!collections[name]) {
+        return res.status(404).json({ message: "Collection not found." });
+    }
+
+    const initialLength = collections[name].length;
+    collections[name] = collections[name].filter(bookISBN => bookISBN !== isbn);
+
+    if (collections[name].length < initialLength) {
+        res.status(204).send(); // No Content
+    } else {
+        res.status(404).json({ message: "Book not found in this collection." });
+    }
+});
+
+// Get all collections
+app.get('/collections', (req, res) => {
+    const allCollections = Object.keys(collections).map(name => ({
+        nom: name,
+        livres: collections[name].map(isbn => books.find(book => book.ISBN === isbn)).filter(Boolean)
+    }));
+    res.json(allCollections);
+});
+
+// Get collection by name
+app.get('/collections/:name', (req, res) => {
+    const { name } = req.params;
+    if (!collections[name]) {
+        return res.status(404).json({ message: "Collection not found." });
+    }
+    const collectionBooks = collections[name].map(isbn => books.find(book => book.ISBN === isbn)).filter(Boolean);
+    res.json({ nom: name, livres: collectionBooks });
+});
